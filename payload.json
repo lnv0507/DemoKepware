@@ -1,0 +1,12 @@
+{
+  "messageId": "speed-004",
+  "channelName": "ModbusChannel44",
+  "deviceName": "PLC01",
+  "signalName": "Speed",
+  "tagPath": "ModbusChannel44.PLC01.Motor.Speed",
+  "value": 1450.5,
+  "quality": "GOOD",
+  "sourceTimestamp": "2026-11-25T10:00:00Z",
+  "dataType": "FLOAT",
+  "unit": "RPM"
+}
