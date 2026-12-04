@@ -1,5 +1,6 @@
 package com.udc.demo.service;
 
+import lombok.RequiredArgsConstructor;
 import org.eclipse.milo.opcua.sdk.client.OpcUaClient;
 import org.eclipse.milo.opcua.sdk.client.nodes.UaVariableNode;
 import org.eclipse.milo.opcua.stack.core.UaException;
@@ -10,13 +11,10 @@ import org.eclipse.milo.opcua.stack.core.types.builtin.unsigned.Unsigned;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class OpcUaClientService {
 
     private final OpcUaClient opcUaClient;
-
-    public OpcUaClientService(OpcUaClient opcUaClient) {
-        this.opcUaClient = opcUaClient;
-    }
 
     public Object readTag(String nodeIdText) throws UaException {
 
@@ -61,6 +59,12 @@ public class OpcUaClientService {
         validateReadResult(nodeIdText, readBack);
 
         return readBack.getValue().getValue();
+    }
+
+    public boolean readBooleanTag(
+            String nodeIdText) throws UaException {
+
+        return toBoolean(readTag(nodeIdText));
     }
 
     public boolean writeBooleanTag(

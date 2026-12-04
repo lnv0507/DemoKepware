@@ -12,6 +12,7 @@ import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactoryBuilder;
 import org.apache.hc.client5.http.ssl.TrustAllStrategy;
 import org.apache.hc.core5.ssl.SSLContextBuilder;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
@@ -22,7 +23,10 @@ import javax.net.ssl.SSLContext;
 
 @Configuration
 @RequiredArgsConstructor
+@EnableConfigurationProperties(KepwareRetryProperties.class)
 public class RestClientConfig {
+
+        private final KepwareRetryProperties retryProperties;
 
         @Value("${kepware.base-url}")
         private String baseUrl;
@@ -40,8 +44,8 @@ public class RestClientConfig {
         @Bean
         public RestClient restClient() throws Exception {
 
-                HttpClient httpClient;
-                KepwareRetryProperties retryProperties = new KepwareRetryProperties();
+                HttpClientBuilder httpClientBuilder = HttpClients.custom()
+                                .evictExpiredConnections();
 
                 if (trustAll) {
 
@@ -61,32 +65,19 @@ public class RestClientConfig {
                                         .setSSLSocketFactory(sslSocketFactory)
                                         .build();
 
-                        httpClient = HttpClients.custom()
-                                        .setConnectionManager(connectionManager)
-                                        .build();
-
-                        HttpClientBuilder httpClientBuilder =
-                                HttpClients.custom()
-                                        .setConnectionManager(
-                                                connectionManager)
-                                        .evictExpiredConnections();
-
-                        if (retryProperties.isEnabled()) {
-
-                                httpClientBuilder.setRetryStrategy(
-                                        new KepwareHttpRetryStrategy(
-                                                retryProperties.getMaxAttempts(),
-                                                retryProperties.getDelayMs()));
-
-                        } else {
-
-                                httpClientBuilder.disableAutomaticRetries();
-                        }
-
-                } else {
-
-                        httpClient = HttpClients.createDefault();
+                        httpClientBuilder.setConnectionManager(connectionManager);
                 }
+
+                if (retryProperties.isEnabled()) {
+                        httpClientBuilder.setRetryStrategy(
+                                        new KepwareHttpRetryStrategy(
+                                                        retryProperties.getMaxAttempts(),
+                                                        retryProperties.getDelayMs()));
+                } else {
+                        httpClientBuilder.disableAutomaticRetries();
+                }
+
+                HttpClient httpClient = httpClientBuilder.build();
 
                 HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory(
                                 httpClient);

@@ -315,7 +315,4 @@ public class AlertRuleService {
             );
         }
     }
-
-    // Giữ nguyên validateCondition, normalizeRequired,
-    // normalizeNullable và isBlank từ bản trước.
 }

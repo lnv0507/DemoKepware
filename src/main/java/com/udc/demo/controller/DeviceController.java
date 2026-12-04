@@ -1,7 +1,7 @@
 package com.udc.demo.controller;
 
 import com.udc.demo.dto.CreateDeviceRequest;
-import com.udc.demo.dto.UpdateDeviceRequest;
+import com.udc.demo.dto.UpdateKepwareResourceRequest;
 import com.udc.demo.service.DeviceService;
 
 import lombok.RequiredArgsConstructor;
@@ -48,8 +48,7 @@ public class DeviceController {
         @PostMapping
         public ResponseEntity<Object> createDevice(
                         @PathVariable String channelName,
-                        @Validated @RequestBody CreateDeviceRequest request)
-                        throws Exception {
+                        @Validated @RequestBody CreateDeviceRequest request) {
 
                 Object response = deviceService.createDevice(
                                 channelName,
@@ -64,8 +63,7 @@ public class DeviceController {
         public ResponseEntity<Object> updateDevice(
                         @PathVariable String channelName,
                         @PathVariable String deviceName,
-                        @RequestBody UpdateDeviceRequest request)
-                        throws Exception {
+                        @RequestBody UpdateKepwareResourceRequest request) {
 
                 Object response = deviceService.updateDevice(
                                 channelName,

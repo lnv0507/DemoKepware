@@ -1,7 +1,6 @@
 package com.udc.demo.config;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -9,18 +8,15 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.integration.channel.DirectChannel;
 import org.springframework.integration.config.EnableIntegration;
 import org.springframework.integration.core.MessageProducer;
-import org.springframework.integration.dsl.IntegrationFlow;
 import org.springframework.integration.mqtt.core.DefaultMqttPahoClientFactory;
 import org.springframework.integration.mqtt.core.MqttPahoClientFactory;
 import org.springframework.integration.mqtt.inbound.MqttPahoMessageDrivenChannelAdapter;
 import org.springframework.integration.mqtt.support.DefaultPahoMessageConverter;
-import org.springframework.integration.mqtt.support.MqttHeaders;
 import org.springframework.messaging.MessageChannel;
 
 @Configuration
 @EnableIntegration
 @RequiredArgsConstructor
-@Slf4j
 @EnableConfigurationProperties(MqttProperties.class)
 public class MqttInboundConfig {
 
@@ -71,16 +67,5 @@ public class MqttInboundConfig {
         adapter.setOutputChannel(mqttInputChannel);
 
         return adapter;
-    }
-
-    @Bean
-    public IntegrationFlow mqttInboundFlow(MessageChannel mqttInputChannel, MqttMessageHandler handler) {
-        return IntegrationFlow.from(mqttInputChannel)
-                .handle(message -> {
-                    String topic = (String) message.getHeaders().get(MqttHeaders.RECEIVED_TOPIC);
-                    String payload = message.getPayload().toString();
-                    handler.handleMessage(payload, topic);
-                })
-                .get();
     }
 }

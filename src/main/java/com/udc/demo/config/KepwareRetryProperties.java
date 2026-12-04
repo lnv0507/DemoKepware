@@ -1,7 +1,11 @@
 package com.udc.demo.config;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+@Getter
+@Setter
 @ConfigurationProperties(prefix = "kepware.retry")
 public class KepwareRetryProperties {
 
@@ -10,28 +14,4 @@ public class KepwareRetryProperties {
     private long delayMs = 1000;
 
     private boolean enabled = true;
-
-    public int getMaxAttempts() {
-        return maxAttempts;
-    }
-
-    public void setMaxAttempts(int maxAttempts) {
-        this.maxAttempts = maxAttempts;
-    }
-
-    public long getDelayMs() {
-        return delayMs;
-    }
-
-    public void setDelayMs(long delayMs) {
-        this.delayMs = delayMs;
-    }
-
-    public boolean isEnabled() {
-        return enabled;
-    }
-
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
-    }
 }

@@ -2,6 +2,7 @@ package com.udc.demo.controller;
 
 import com.udc.demo.dto.WriteTagRequest;
 import com.udc.demo.service.OpcUaClientService;
+import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,16 +12,10 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/opcua")
+@RequiredArgsConstructor
 public class OpcUaController {
 
     private final OpcUaClientService opcUaClientService;
-
-    public OpcUaController(
-            OpcUaClientService opcUaClientService) {
-
-        this.opcUaClientService =
-                opcUaClientService;
-    }
 
     @GetMapping("/read")
     public ResponseEntity<Map<String, Object>> read(

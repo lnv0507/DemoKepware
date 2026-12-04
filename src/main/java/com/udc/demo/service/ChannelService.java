@@ -2,7 +2,7 @@ package com.udc.demo.service;
 
 import com.udc.demo.cache.CacheNames;
 import com.udc.demo.dto.CreateChannelRequest;
-import com.udc.demo.dto.UpdateChannelRequest;
+import com.udc.demo.dto.UpdateKepwareResourceRequest;
 import com.udc.demo.entity.ChannelEntity;
 import com.udc.demo.exception.HandleError;
 import com.udc.demo.repository.ChannelRepository;
@@ -61,7 +61,7 @@ public class ChannelService {
 
         @Transactional
         public Object createChannel(
-                CreateChannelRequest request) throws Exception {
+                CreateChannelRequest request) {
 
                 if (channelRepository.existsByName(
                         request.getName())) {
@@ -117,8 +117,7 @@ public class ChannelService {
         @Transactional
         public ChannelEntity updateChannel(
                 String channelName,
-                UpdateChannelRequest request)
-                throws Exception {
+                UpdateKepwareResourceRequest request) {
 
                 if (request == null
                         || request.isEmpty()) {

@@ -1,7 +1,6 @@
 package com.udc.demo.service;
 
 import com.udc.demo.dto.KepwareTagValue;
-import com.udc.demo.dto.alert.LatestSignalValue;
 import com.udc.demo.entity.SignalMasterEntity;
 import com.udc.demo.entity.SignalReadingEntity;
 import com.udc.demo.repository.SignalMasterRepository;
@@ -21,7 +20,6 @@ public class TelemetryPersistenceService {
 
     private final SignalMasterRepository signalMasterRepository;
     private final SignalReadingRepository signalReadingRepository;
-    private final LatestSignalValueService latestSignalValueService;
     private final AlertEvaluationService alertEvaluationService;
 
     @Transactional
@@ -90,16 +88,6 @@ public class TelemetryPersistenceService {
 
             UUID signalId =
                     savedReading.getSignal().getId();
-
-            latestSignalValueService.update(
-                    new LatestSignalValue(
-                            signalId,
-                            savedReading.getValueText(),
-                            savedReading.getValueNumeric(),
-                            savedReading.getQuality(),
-                            savedReading.getSourceTimestamp()
-                    )
-            );
 
             alertEvaluationService.evaluate(signalId);
         }

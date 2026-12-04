@@ -78,7 +78,7 @@ public class AlertEvaluationService {
                     signalReadingRepository
                             .findFirstBySignal_IdOrderBySourceTimestampDesc(
                                     signalId
-                            ).orElse(null);;
+                            ).orElse(null);
 
             boolean conditionMatched = false;
             String expression = "missing reading";

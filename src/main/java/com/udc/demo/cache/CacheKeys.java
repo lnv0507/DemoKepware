@@ -20,27 +20,6 @@ public final class CacheKeys {
                 + normalize(deviceName);
     }
 
-    public static String signal(
-            String channelName,
-            String deviceName,
-            String groupName,
-            String signalName) {
-
-        return normalize(channelName)
-                + "::"
-                + normalize(deviceName)
-                + "::"
-                + normalize(groupName)
-                + "::"
-                + normalize(signalName);
-    }
-
-    public static String tagPath(
-            String tagPath) {
-
-        return normalize(tagPath);
-    }
-
     private static String normalize(
             String value) {
 

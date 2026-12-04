@@ -20,8 +20,7 @@ public class SignalGroupController {
     public ResponseEntity<Object> createGroup(
             @PathVariable String channelName,
             @PathVariable String deviceName,
-            @RequestBody SignalGroupRequest request)
-            throws Exception {
+            @RequestBody SignalGroupRequest request) {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -48,8 +47,7 @@ public class SignalGroupController {
             @PathVariable String channelName,
             @PathVariable String deviceName,
             @PathVariable String groupName,
-            @RequestBody SignalGroupRequest request)
-            throws Exception {
+            @RequestBody SignalGroupRequest request) {
 
         return ResponseEntity.ok(
                 signalGroupService.updateGroup(

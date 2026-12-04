@@ -3,7 +3,7 @@ package com.udc.demo.service;
 import com.udc.demo.cache.CacheNames;
 import com.udc.demo.dto.CreateDeviceRequest;
 import com.udc.demo.dto.DeviceResponse;
-import com.udc.demo.dto.UpdateDeviceRequest;
+import com.udc.demo.dto.UpdateKepwareResourceRequest;
 import com.udc.demo.entity.DeviceEntity;
 import com.udc.demo.entity.SignalMasterEntity;
 import com.udc.demo.exception.HandleError;
@@ -19,7 +19,6 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
 import com.udc.demo.dto.CreateSignalRequest;
 
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -78,7 +77,7 @@ public class DeviceService {
             sync = true)
     public DeviceResponse createDevice(
             String channelName,
-            CreateDeviceRequest request) throws Exception {
+            CreateDeviceRequest request) {
 
         if (deviceRepository.existsByChannelNameAndName(channelName, request.getName())) {
             throw new IllegalArgumentException(
@@ -86,7 +85,6 @@ public class DeviceService {
         }
 
         String body = objectMapper.writeValueAsString(request);
-        System.out.println(">>> JSON SENT TO KEPWARE: " + body);
 
 
         Object kepwareResponse = kepwareRestClient.post()
@@ -142,7 +140,7 @@ public class DeviceService {
     public DeviceResponse updateDevice(
             String channelName,
             String deviceName,
-            UpdateDeviceRequest request) throws Exception {
+            UpdateKepwareResourceRequest request) {
 
         if (request == null || request.isEmpty()) {
             throw new IllegalArgumentException(
