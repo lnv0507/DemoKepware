@@ -28,8 +28,7 @@ public class SignalGroupService {
     public SignalGroupEntity createGroup(
             String channelName,
             String deviceName,
-            SignalGroupRequest request)
-            throws Exception {
+            SignalGroupRequest request) {
 
         DeviceEntity device =
                 deviceRepository

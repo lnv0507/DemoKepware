@@ -1,12 +1,12 @@
 package com.udc.demo.dto;
 
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
-import lombok.Getter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-@Getter
 public class UpdateKepwareResourceRequest {
 
     private final Map<String, Object> properties = new LinkedHashMap<>();
@@ -19,6 +19,12 @@ public class UpdateKepwareResourceRequest {
         properties.put(propertyName, value);
     }
 
+    @JsonAnyGetter
+    public Map<String, Object> getProperties() {
+        return properties;
+    }
+
+    @JsonIgnore
     public boolean isEmpty() {
         return properties.isEmpty();
     }

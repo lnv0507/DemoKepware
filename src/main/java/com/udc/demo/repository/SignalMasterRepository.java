@@ -1,7 +1,6 @@
 package com.udc.demo.repository;
 
 import com.udc.demo.entity.SignalMasterEntity;
-import com.udc.demo.entity.SignalReadingEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

@@ -1,7 +1,7 @@
 package com.udc.demo.controller;
 
 import com.udc.demo.dto.CreateChannelRequest;
-import com.udc.demo.dto.UpdateChannelRequest;
+import com.udc.demo.dto.UpdateKepwareResourceRequest;
 import com.udc.demo.service.ChannelService;
 import lombok.RequiredArgsConstructor;
 
@@ -40,7 +40,7 @@ public class ChannelController {
 
         @PostMapping
         public ResponseEntity<Object> createChannel(
-                        @Validated @RequestBody CreateChannelRequest request) throws Exception {
+                        @Validated @RequestBody CreateChannelRequest request) {
 
                 Object response = channelService.createChannel(request);
 
@@ -52,7 +52,7 @@ public class ChannelController {
         @PutMapping("/{channelName}")
         public ResponseEntity<Object> updateChannel(
                         @PathVariable String channelName,
-                        @RequestBody UpdateChannelRequest request) throws Exception {
+                        @RequestBody UpdateKepwareResourceRequest request) {
                 Object response = channelService.updateChannel(channelName, request);
 
                 return ResponseEntity.status(HttpStatus.OK)

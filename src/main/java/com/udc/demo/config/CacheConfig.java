@@ -23,10 +23,7 @@ public class CacheConfig {
                         CacheNames.CHANNELS,
                         CacheNames.CHANNEL_LIST,
                         CacheNames.DEVICES,
-                        CacheNames.DEVICE_LIST,
-                        CacheNames.SIGNALS,
-                        CacheNames.SIGNAL_LIST,
-                        CacheNames.LATEST_SIGNAL_VALUES);
+                        CacheNames.DEVICE_LIST);
 
         cacheManager.setCaffeine(
                 Caffeine.newBuilder()

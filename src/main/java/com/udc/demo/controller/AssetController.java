@@ -17,8 +17,7 @@ public class AssetController {
 
     @PostMapping
     public ResponseEntity<DeviceResponse> registerAsset(
-            @RequestBody AssetRequest request)
-            throws Exception {
+            @RequestBody AssetRequest request) {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -30,8 +29,7 @@ public class AssetController {
     @PutMapping("/{assetCode}")
     public ResponseEntity<DeviceResponse> updateAsset(
             @PathVariable String assetCode,
-            @RequestBody AssetRequest request)
-            throws Exception {
+            @RequestBody AssetRequest request) {
 
         return ResponseEntity.ok(
                 assetService.updateAsset(

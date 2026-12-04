@@ -3,7 +3,7 @@ package com.udc.demo.service;
 import com.udc.demo.dto.AssetRequest;
 import com.udc.demo.dto.CreateDeviceRequest;
 import com.udc.demo.dto.DeviceResponse;
-import com.udc.demo.dto.UpdateDeviceRequest;
+import com.udc.demo.dto.UpdateKepwareResourceRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -14,8 +14,7 @@ public class AssetService {
     private final DeviceService deviceService;
 
     public DeviceResponse registerAsset(
-            AssetRequest asset)
-            throws Exception {
+            AssetRequest asset) {
 
         CreateDeviceRequest request =
                 new CreateDeviceRequest();
@@ -58,11 +57,10 @@ public class AssetService {
 
     public DeviceResponse updateAsset(
             String assetCode,
-            AssetRequest asset)
-            throws Exception {
+            AssetRequest asset) {
 
-        UpdateDeviceRequest request =
-                new UpdateDeviceRequest();
+        UpdateKepwareResourceRequest request =
+                new UpdateKepwareResourceRequest();
 
         request.addProperty(
                 "common.ALLTYPES_DESCRIPTION",

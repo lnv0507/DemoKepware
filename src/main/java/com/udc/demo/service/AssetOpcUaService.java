@@ -1,19 +1,15 @@
 package com.udc.demo.service;
 
 import com.udc.demo.dto.AssetEnableResponse;
+import lombok.RequiredArgsConstructor;
 import org.eclipse.milo.opcua.stack.core.UaException;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class AssetOpcUaService {
 
     private final OpcUaClientService opcUaClientService;
-
-    public AssetOpcUaService(
-            OpcUaClientService opcUaClientService) {
-
-        this.opcUaClientService = opcUaClientService;
-    }
 
     public AssetEnableResponse setEnabled(
             String assetCode,
@@ -63,11 +59,8 @@ public class AssetOpcUaService {
             String assetCode,
             String nodeId) throws UaException {
 
-        Object value =
-                opcUaClientService.readTag(nodeId);
-
         boolean enabled =
-                toBoolean(value);
+                opcUaClientService.readBooleanTag(nodeId);
 
         AssetEnableResponse response =
                 new AssetEnableResponse();
@@ -79,32 +72,5 @@ public class AssetOpcUaService {
         response.setStatus("READ_COMPLETED");
 
         return response;
-    }
-
-    private boolean toBoolean(Object value) {
-
-        if (value instanceof Boolean booleanValue) {
-            return booleanValue;
-        }
-
-        if (value instanceof Number number) {
-            return number.intValue() != 0;
-        }
-
-        String text = String.valueOf(value).trim();
-
-        if ("true".equalsIgnoreCase(text)
-                || "1".equals(text)) {
-            return true;
-        }
-
-        if ("false".equalsIgnoreCase(text)
-                || "0".equals(text)) {
-            return false;
-        }
-
-        throw new IllegalStateException(
-                "Asset enable tag is not Boolean: "
-                        + value);
     }
 }

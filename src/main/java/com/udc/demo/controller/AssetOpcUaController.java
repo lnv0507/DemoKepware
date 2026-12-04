@@ -3,19 +3,16 @@ package com.udc.demo.controller;
 import com.udc.demo.dto.AssetEnableRequest;
 import com.udc.demo.dto.AssetEnableResponse;
 import com.udc.demo.service.AssetOpcUaService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/assets/{assetCode}/opcua")
+@RequiredArgsConstructor
 public class AssetOpcUaController {
 
     private final AssetOpcUaService assetOpcUaService;
-
-    public AssetOpcUaController(
-            AssetOpcUaService assetOpcUaService) {
-        this.assetOpcUaService = assetOpcUaService;
-    }
 
     @PutMapping("/enabled")
     public ResponseEntity<AssetEnableResponse> setEnabled(
