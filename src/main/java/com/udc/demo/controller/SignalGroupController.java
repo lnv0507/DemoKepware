@@ -1,75 +1,72 @@
 package com.udc.demo.controller;
 
-import com.udc.demo.dto.SignalGroupRequest;
+import com.udc.demo.dto.SignalGroupDTO;
+import com.udc.demo.dto.SignalGroupResponse;
 import com.udc.demo.service.SignalGroupService;
-
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
-@RequestMapping("/api/assets")
+@RequestMapping("/api/assets/{seriesNumber}/groups")
 @RequiredArgsConstructor
 public class SignalGroupController {
 
     private final SignalGroupService signalGroupService;
 
-    @PostMapping("/{channelName}/{deviceName}/groups")
-    public ResponseEntity<Object> createGroup(
-            @PathVariable String channelName,
-            @PathVariable String deviceName,
-            @RequestBody SignalGroupRequest request) {
-
+    @PostMapping
+    public ResponseEntity<SignalGroupResponse> createGroup(
+            @PathVariable String seriesNumber,
+            @Valid @RequestBody SignalGroupDTO request) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(
-                        signalGroupService.createGroup(
-                                channelName,
-                                deviceName,
-                                request));
+                .body(signalGroupService.createGroup(seriesNumber, request));
     }
 
-    @GetMapping("/{channelName}/{deviceName}/groups")
-    public ResponseEntity<Object> getGroups(
-            @PathVariable String channelName,
-            @PathVariable String deviceName) {
-
-        return ResponseEntity.ok(
-                signalGroupService.getGroups(
-                        channelName,
-                        deviceName));
-    }
-
-    @PutMapping("/{channelName}/{deviceName}/groups/{groupName}")
-    public ResponseEntity<Object> updateGroup(
-            @PathVariable String channelName,
-            @PathVariable String deviceName,
+    @PutMapping("/{groupName}")
+    public ResponseEntity<SignalGroupResponse> updateGroup(
+            @PathVariable String seriesNumber,
             @PathVariable String groupName,
-            @RequestBody SignalGroupRequest request) {
-
-        return ResponseEntity.ok(
-                signalGroupService.updateGroup(
-                        channelName,
-                        deviceName,
-                        groupName,
-                        request));
+            @Valid @RequestBody SignalGroupDTO request) {
+        return ResponseEntity.ok(signalGroupService.updateGroup(seriesNumber, groupName, request));
     }
 
-    @DeleteMapping("/{channelName}/{deviceName}/groups/{groupName}")
-    public ResponseEntity<Void> deleteGroup(
-            @PathVariable String channelName,
-            @PathVariable String deviceName,
+    @PutMapping
+    public ResponseEntity<SignalGroupResponse> updateGroupByBody(
+            @PathVariable String seriesNumber,
+            @Valid @RequestBody SignalGroupDTO request) {
+        return ResponseEntity.ok(signalGroupService.updateGroup(seriesNumber, null, request));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<SignalGroupResponse>> listGroups(
+            @PathVariable String seriesNumber) {
+        return ResponseEntity.ok(signalGroupService.listGroups(seriesNumber));
+    }
+
+    @GetMapping("/{groupName}")
+    public ResponseEntity<SignalGroupResponse> getGroup(
+            @PathVariable String seriesNumber,
             @PathVariable String groupName) {
+        return ResponseEntity.ok(signalGroupService.getGroup(seriesNumber, groupName));
+    }
 
-        signalGroupService.deleteGroup(
-                channelName,
-                deviceName,
-                groupName);
-
-        return ResponseEntity
-                .noContent()
-                .build();
+    @DeleteMapping("/{groupName}")
+    public ResponseEntity<Void> deleteGroup(
+            @PathVariable String seriesNumber,
+            @PathVariable String groupName) {
+        signalGroupService.deleteGroup(seriesNumber, groupName);
+        return ResponseEntity.noContent().build();
     }
 }

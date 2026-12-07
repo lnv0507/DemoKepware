@@ -20,6 +20,10 @@ public class SignalMasterEntity {
     @JoinColumn(name = "device_id", nullable = false)
     private DeviceEntity device;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "signal_group_id")
+    private SignalGroupEntity signalGroup;
+
     @Column(name = "tag_path", nullable = false, unique = true, length = 500)
     private String tagPath;
 

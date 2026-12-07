@@ -12,6 +12,8 @@ public interface SignalMasterRepository extends JpaRepository<SignalMasterEntity
 
     List<SignalMasterEntity> findByDeviceId(UUID deviceId);
 
+    List<SignalMasterEntity> findBySignalGroupId(UUID signalGroupId);
+
     List<SignalMasterEntity> findAllByIdIn(
             Iterable<UUID> ids
     );

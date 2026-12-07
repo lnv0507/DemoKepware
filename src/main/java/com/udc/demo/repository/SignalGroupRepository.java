@@ -13,6 +13,13 @@ public interface SignalGroupRepository
     List<SignalGroupEntity> findByDeviceId(
             UUID deviceId);
 
+    List<SignalGroupEntity> findByDeviceIdOrderByGroupNameAsc(
+            UUID deviceId);
+
+    boolean existsByDeviceIdAndGroupName(
+            UUID deviceId,
+            String groupName);
+
     Optional<SignalGroupEntity>
     findByDeviceIdAndGroupName(
             UUID deviceId,
