@@ -32,7 +32,8 @@ public class HandleError {
         int status =
                 response.getStatusCode().value();
 
-        log.atError()
+        var logEvent = status == 404 ? log.atWarn() : log.atError();
+        logEvent
                 .addKeyValue(
                         "event",
                         "kepware_api_error")
@@ -49,7 +50,11 @@ public class HandleError {
                         "kepware.response_body",
                         safeResponseBody)
                 .log(
-                        "Kepware API returned an unsuccessful response");
+                        "Kepware API error: {} {} -> HTTP {} | body={}",
+                        request.getMethod().name(),
+                        request.getURI(),
+                        status,
+                        safeResponseBody);
 
         String message =
                 "Kepware request failed: "

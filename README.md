@@ -2,20 +2,18 @@
 
 ## Overview
 
-This project is a Spring Boot application that integrates with:
+This project is a Spring Boot (`4.1.2`, Java `21`) Industrial IoT middleware platform integrating with:
 
-- Kepware Configuration REST API
-- Kepware IoT Gateway (MQTT)
-- Kepware OPC-UA Server
-- PostgreSQL Database
+- **Kepware Configuration REST API** (Channels, Devices, Tag Groups, Tags, IoT Gateway)
+- **Kepware IoT Gateway (MQTT)** (Cycle & OnChange telemetry ingestion)
+- **Kepware OPC-UA Server** (via Eclipse Milo `1.1.6`)
+- **PostgreSQL Database** (Master data, time-series readings, alert rules, and alerts)
 
-The application serves as an Industrial IoT middleware platform for automated provisioning, telemetry collection, asset management, OPC-UA communication, MQTT integration, and rule-based alert processing.
-
-The platform enables external systems to manage Kepware Channels, Devices, Signal Groups, Signals, Assets, MQTT Clients, REST Servers, OPC-UA operations, telemetry storage, and alert rules through a unified REST API layer.
+> For the detailed requirement-by-requirement (1–18) Vietnamese implementation breakdown and gap analysis, see [IMPLEMENTATION_GUIDE.md](./IMPLEMENTATION_GUIDE.md).
 
 ---
 
-# Source Code Structure
+## Source Code Structure
 
 ```text
 src
@@ -23,13 +21,13 @@ src
     ├── java
     │   └── com.udc.demo
     │       ├── DemoKepwareApplication.java
-    │
+    │       │
     │       ├── cache
-    │       │   ├── CacheConfig.java
     │       │   ├── CacheKeys.java
     │       │   └── CacheNames.java
-    │
+    │       │
     │       ├── config
+    │       │   ├── CacheConfig.java
     │       │   ├── KepwareConfigClient.java
     │       │   ├── KepwareHttpRetryStrategy.java
     │       │   ├── KepwareRetryProperties.java
@@ -38,7 +36,7 @@ src
     │       │   ├── MqttProperties.java
     │       │   ├── OpcUaConfig.java
     │       │   └── RestClientConfig.java
-    │
+    │       │
     │       ├── controller
     │       │   ├── AlertController.java
     │       │   ├── AssetAlertRuleController.java
@@ -53,510 +51,195 @@ src
     │       │   ├── SignalGroupController.java
     │       │   ├── SignalReadingExportController.java
     │       │   └── TagGroupController.java
-    │
+    │       │
     │       ├── dto
     │       │   ├── alert
-    │       │   ├── mqtt
-    │       │   ├── AssetRequest.java
+    │       │   │   ├── AlertActionRequest.java
+    │       │   │   ├── AlertConditionRequest.java
+    │       │   │   ├── AlertConditionResponse.java
+    │       │   │   ├── AlertResponse.java
+    │       │   │   ├── AlertRuleRequest.java
+    │       │   │   ├── AlertRuleResponse.java
+    │       │   │   └── ConditionEvaluationResult.java
     │       │   ├── AssetEnableRequest.java
     │       │   ├── AssetEnableResponse.java
+    │       │   ├── AssetRequest.java
     │       │   ├── CreateChannelRequest.java
     │       │   ├── CreateDeviceRequest.java
-    │       │   ├── CreateSignalRequest.java
-    │       │   ├── CreateTagGroupRequest.java
     │       │   ├── CreateMqttClientRequest.java
     │       │   ├── CreateMqttIotItemRequest.java
     │       │   ├── CreateRestServerRequest.java
+    │       │   ├── CreateSignalRequest.java
+    │       │   ├── CreateTagGroupRequest.java
+    │       │   ├── DeviceResponse.java
+    │       │   ├── KepwareMessage.java
+    │       │   ├── KepwareTagValue.java
+    │       │   ├── SignalGroupRequest.java
     │       │   ├── SignalReadingExportRequest.java
     │       │   ├── SignalReadingExportResult.java
     │       │   ├── SignalReadingExportRow.java
-    │       │   ├── WriteTagRequest.java
-    │       │   ├── UpdateChannelRequest.java
-    │       │   ├── UpdateDeviceRequest.java
-    │       │   └── UpdateKepwareResourceRequest.java
-    │
+    │       │   ├── UpdateKepwareResourceRequest.java
+    │       │   └── WriteTagRequest.java
+    │       │
     │       ├── entity
+    │       │   ├── AlertConditionEntity.java
+    │       │   ├── AlertEntity.java
+    │       │   ├── AlertRuleEntity.java
     │       │   ├── ChannelEntity.java
     │       │   ├── DeviceEntity.java
     │       │   ├── SignalGroupEntity.java
     │       │   ├── SignalMasterEntity.java
-    │       │   ├── SignalReadingEntity.java
-    │       │   ├── AlertEntity.java
-    │       │   ├── AlertRuleEntity.java
-    │       │   └── AlertConditionEntity.java
-    │
+    │       │   └── SignalReadingEntity.java
+    │       │
     │       ├── enums
     │       │   ├── AlertConditionLogic.java
     │       │   ├── AlertConditionOperator.java
     │       │   ├── AlertSeverity.java
     │       │   └── AlertStatus.java
-    │
+    │       │
+    │       ├── exception
+    │       │   ├── GlobalExceptionHandler.java
+    │       │   ├── HandleError.java
+    │       │   └── KepwareApiException.java
+    │       │
+    │       ├── logging
+    │       │   └── RequestIdFilter.java
+    │       │
     │       ├── repository
+    │       │   ├── alert
+    │       │   │   ├── AlertRepository.java
+    │       │   │   └── AlertRuleRepository.java
     │       │   ├── ChannelRepository.java
     │       │   ├── DeviceRepository.java
     │       │   ├── SignalGroupRepository.java
     │       │   ├── SignalMasterRepository.java
     │       │   └── SignalReadingRepository.java
-    │
-    │       ├── service
-    │       │   ├── AssetService.java
-    │       │   ├── AssetOpcUaService.java
-    │       │   ├── ChannelService.java
-    │       │   ├── DeviceService.java
-    │       │   ├── SignalService.java
-    │       │   ├── SignalGroupService.java
-    │       │   ├── TagGroupService.java
-    │       │   ├── MqttClientService.java
-    │       │   ├── RestServersService.java
-    │       │   ├── OpcUaClientService.java
-    │       │   ├── KepwareTelemetryService.java
-    │       │   ├── LatestSignalValueService.java
-    │       │   ├── TelemetryPersistenceService.java
-    │       │   ├── SignalReadingCsvExportService.java
-    │       │   └── MvelSignalFilterService.java
-    │
-    │       ├── logging
-    │       │   └── RequestIdFilter.java
-    │
-    │       └── exception
-    │           ├── GlobalExceptionHandler.java
-    │           ├── HandleError.java
-    │           └── KepwareApiException.java
+    │       │
+    │       └── service
+    │           ├── alert
+    │           │   ├── AlertConditionMvelService.java
+    │           │   ├── AlertEvaluationService.java
+    │           │   ├── AlertRuleService.java
+    │           │   └── AlertService.java
+    │           ├── AssetOpcUaService.java
+    │           ├── AssetService.java
+    │           ├── ChannelService.java
+    │           ├── DeviceService.java
+    │           ├── KepwareTelemetryService.java
+    │           ├── MqttClientService.java
+    │           ├── MvelSignalFilterService.java
+    │           ├── OpcUaClientService.java
+    │           ├── RestServerService.java
+    │           ├── SignalGroupService.java
+    │           ├── SignalReadingCsvExportService.java
+    │           ├── SignalService.java
+    │           ├── TagGroupService.java
+    │           └── TelemetryPersistenceService.java
     │
     └── resources
-        └── application.properties
+        ├── application.properties
+        └── db/migration
+            ├── V1__create_device_master.sql
+            ├── V2__create_signal_master_and_reading.sql
+            ├── V3__signal_metadata.sql
+            ├── V4__create_channel_master.sql
+            └── V5__create_signal_group_master.sql
 ```
 
 ---
 
-# Project Objectives
+## Main Capabilities & Endpoints
 
-The project implements a complete Industrial IoT integration platform around Kepware ServerEX.
+### 1. Channel Management
+- **Controller / Service:** `ChannelController`, `ChannelService`, `ChannelEntity`, `ChannelRepository`
+- **Endpoints (`/api/channels`):**
+  - `GET /api/channels`
+  - `GET /api/channels/{channelName}`
+  - `POST /api/channels`
+  - `PUT /api/channels/{channelName}` (uses `UpdateKepwareResourceRequest`)
+  - `DELETE /api/channels/{channelName}`
 
-Main capabilities include:
+### 2. Device & Asset Provisioning
+- **Controller / Service:** `DeviceController`, `DeviceService`, `AssetController`, `AssetService`, `DeviceEntity`, `DeviceRepository`
+- **Device Endpoints (`/api/channels/{channelName}/devices`):**
+  - `GET /api/channels/{channelName}/devices`
+  - `GET /api/channels/{channelName}/devices/{deviceName}`
+  - `POST /api/channels/{channelName}/devices`
+  - `PUT /api/channels/{channelName}/devices/{deviceName}` (uses `UpdateKepwareResourceRequest`)
+  - `DELETE /api/channels/{channelName}/devices/{deviceName}`
+- **Asset Endpoints (`/api/assets`):**
+  - `POST /api/assets` (provisions a `Modbus TCP/IP Ethernet` device with `deviceIdString = "<ipAddress>.1"`)
+  - `PUT /api/assets/{assetCode}`
+  - `DELETE /api/assets/{channelName}/{assetCode}`
 
-- Kepware Configuration Management
-- MQTT Client Management
-- MQTT Telemetry Processing
-- OPC-UA Integration
-- Asset Management
-- Signal Data Persistence
-- Dynamic Rule Evaluation
-- Alert Management
-- CSV Data Export
-- Local Caching
-- Retry Mechanism for Kepware APIs
+### 3. Signal Groups & Signals (Tags)
+- **Kepware Tag Groups (`TagGroupController`, `TagGroupService`):**
+  - `GET|POST /api/channels/{channelName}/devices/{deviceName}/signal-groups`
+  - `GET|PUT|DELETE /api/channels/{channelName}/devices/{deviceName}/signal-groups/{groupName}`
+- **DB Signal Groups (`SignalGroupController`, `SignalGroupService`, `SignalGroupEntity`):**
+  - `GET|POST /api/assets/{channelName}/{deviceName}/groups`
+  - `PUT|DELETE /api/assets/{channelName}/{deviceName}/groups/{groupName}`
+- **Signals (`SignalController`, `SignalService`, `SignalMasterEntity`):**
+  - `GET|POST /api/channels/{channelName}/devices/{deviceName}/signals`
+  - `GET|POST /api/channels/{channelName}/devices/{deviceName}/signal-groups/{groupName}/signals`
+  - `GET|PUT|DELETE /api/channels/{channelName}/devices/{deviceName}/signal-groups/{groupName}/signals/{signalName}`
 
----
+### 4. IoT Gateway (MQTT Clients & REST Servers)
+- **MQTT Clients (`MqttClientController`, `MqttClientService`, `KepwareConfigClient`):**
+  - `GET|POST /api/iot-gateway/mqtt-clients`
+  - `GET|DELETE /api/iot-gateway/mqtt-clients/{clientName}`
+  - `GET|POST /api/iot-gateway/mqtt-clients/{clientName}/iot-items`
+  - `POST /api/iot-gateway/mqtt-clients/cycle?name=...&brokerUrl=...&topic=...&rateMs=...` (`publishType = 0`)
+  - `POST /api/iot-gateway/mqtt-clients/onchange?name=...&brokerUrl=...&topic=...` (`publishType = 1`)
+- **REST Servers (`RestServerController`, `RestServerService`, `KepwareConfigClient`):**
+  - `GET|POST /api/iot-gateway/rest-servers`
+  - `GET|DELETE /api/iot-gateway/rest-servers/{serverName}`
 
-# Channel Management
+### 5. MQTT Telemetry Ingestion & Persistence
+- **Components:** `MqttProperties`, `MqttInboundConfig`, `MqttMessageHandler`, `KepwareTelemetryService`, `TelemetryPersistenceService`
+- Subscribes to `iotgateway/#` via `mqttInputChannel` (`@ServiceActivator`), processes `iotgateway/cycle` and `iotgateway/onchange` payloads (`KepwareMessage` / `KepwareTagValue`), persists `SignalReadingEntity` rows to PostgreSQL (`signal_reading`), and triggers `AlertEvaluationService.evaluate(signalId)`.
 
-Manage Kepware communication channels.
+### 6. OPC-UA Integration & Asset Control (Eclipse Milo)
+- **Components:** `OpcUaConfig`, `OpcUaClientService`, `AssetOpcUaService`, `OpcUaController`, `AssetOpcUaController`
+- **Direct Tag Read/Write (`/api/opcua`):**
+  - `GET /api/opcua/read?nodeId=...`
+  - `POST /api/opcua/write` (`WriteTagRequest`: supports `BOOLEAN`, `WORD`/`UINT16`, `INT16`/`SHORT`, `INT32`/`INTEGER`/`INT`, `INT64`/`LONG`, `FLOAT`, `DOUBLE`, `STRING`, plus read-back verification)
+- **Asset Enable/Disable (`/api/assets/{assetCode}/opcua/enabled`):**
+  - `PUT /api/assets/{assetCode}/opcua/enabled` (`AssetEnableRequest` -> `AssetEnableResponse` with `CONFIRMED` / `READ_BACK_MISMATCH`)
+  - `GET /api/assets/{assetCode}/opcua/enabled?nodeId=...` (`READ_COMPLETED`)
 
-### Features
+### 7. CSV Export & Dynamic MVEL Filtering
+- **Endpoint:** `POST /api/signal-readings/export/csv` (`SignalReadingExportController`)
+- **Services:** `SignalReadingCsvExportService`, `MvelSignalFilterService`, `SignalReadingRepository.findExportBatch`
+- Streams results directly to `StreamingResponseBody` using keyset pagination (`BATCH_SIZE = 5_000`), UTF-8 BOM, and CSV formula-injection escaping (`safeText`).
+- **CSV Header:**
+  ```csv
+  ID,SIGNAL_ID,MESSAGE_ID,SOURCE_TIMESTAMP,RECEIVED_AT,VALUE_TEXT,VALUE_NUMERIC,QUALITY,MQTT_TOPIC,RAW_PAYLOAD,BATCH_ID,PUBLISH_MODE
+  ```
+- **MVEL Filter Variables:** `id`, `signalId`, `messageId`, `sourceTimestamp`, `receivedAt`, `valueText`, `valueNumeric`, `quality`, `mqttTopic`, `rawPayload`, `batchId`, `publishMode`.
+- **Example Filter Expression:**
+  ```java
+  valueNumeric != null && valueNumeric > 80 && quality == "GOOD"
+  ```
 
-- Create Channel
-- Get All Channels
-- Get Channel Detail
-- Update Channel
-- Delete Channel
+### 8. Alert Rules & MVEL Alert Engine
+- **Rule Management (`/api/alert-rules`):** `AssetAlertRuleController`, `AlertRuleService`, `AlertRuleEntity`, `AlertConditionEntity`
+  - `POST /api/alert-rules`, `PUT /api/alert-rules/{ruleId}`, `DELETE /api/alert-rules/{ruleId}`, `GET /api/alert-rules/{ruleId}`
+  - **Logic (`AlertConditionLogic`):** `ALL`, `ANY`
+  - **Operators (`AlertConditionOperator`):** `EQ`, `NE`, `GT`, `GTE`, `LT`, `LTE`, `BETWEEN`, `CONTAINS`, `STARTS_WITH`, `ENDS_WITH`, `IS_NULL`, `IS_NOT_NULL`
+  - **Severities (`AlertSeverity`):** `INFO`, `WARNING`, `CRITICAL`
+- **Rule Evaluation:** `AlertEvaluationService` + `AlertConditionMvelService` (evaluates enabled rules on incoming telemetry, enforces `cooldownSeconds`, stores `AlertEntity` snapshots in PostgreSQL)
+- **Alert Lifecycle (`/api/alerts`):** `AlertController`, `AlertService`, `AlertEntity`, `AlertStatus` (`OPEN`, `ACKNOWLEDGED`, `RESOLVED`)
+  - `GET /api/alerts` (optional `?status=...`), `GET /api/alerts/{alertId}`, `PUT /api/alerts/{alertId}/acknowledge`, `PUT /api/alerts/{alertId}/resolve`
 
-### Endpoint
-
-```http
-/api/channels
-```
-
----
-
-# Device Management
-
-Manage Kepware devices under a channel.
-
-### Features
-
-- Create Device
-- List Devices
-- Get Device Detail
-- Update Device
-- Delete Device
-
-### Endpoint
-
-```http
-/api/channels/{channelName}/devices
-```
-
----
-
-# Signal Group Management
-
-Manage Kepware Signal Groups (Tag Groups).
-
-### Features
-
-- Create Signal Group
-- Get Signal Groups
-- Get Signal Group Detail
-- Update Signal Group
-- Delete Signal Group
-
-### Endpoint
-
-```http
-/api/channels/{channelName}/devices/{deviceName}/signal-groups
-```
-
----
-
-# Signal Management
-
-Manage Kepware Signals (Tags).
-
-Supports:
-
-- Device-level tags
-- Signal Group tags
-
-### Features
-
-- Create Signal
-- Get Signal Detail
-- List Signals
-- Update Signal
-- Delete Signal
-
-### Endpoints
-
-```http
-/api/channels/{channelName}/devices/{deviceName}/signals
-```
-
-```http
-/api/channels/{channelName}/devices/{deviceName}/signal-groups/{groupName}/signals
-```
+### 9. Local Caching, Retry, Error Handling & Structured Logging
+- **Local Caching:** `CacheConfig` (Caffeine: `maximumSize=10_000`, `expireAfterAccess=10m`, `recordStats()`), `CacheNames` (`channels`, `channelList`, `devices`, `deviceList`), `CacheKeys`
+- **HTTP Retry:** `KepwareRetryProperties`, `KepwareHttpRetryStrategy` (retries HTTP `429`, `502`, `503`, `504` and transient `ConnectException`/`SocketException` on idempotent methods `GET`, `HEAD`, `OPTIONS`, `PUT`, `DELETE`), wired in `RestClientConfig`
+- **Error Handling & Logging:** `RequestIdFilter` (`X-Request-ID` MDC + `HTTP_ACCESS` structured logs), `HandleError`, `KepwareApiException`, `GlobalExceptionHandler` (RFC 7807 `ProblemDetail`)
 
 ---
 
-# Asset Management
-
-Assets represent industrial equipment logically mapped to Kepware signals.
-
-### Features
-
-- Create Asset
-- Update Asset
-- Enable Asset
-- Disable Asset
-- Associate Signals to Assets
-- Manage Asset Metadata
-
-### Example Endpoints
-
-```http
-/api/assets
-```
-
-```http
-/api/assets/{assetCode}
-```
-
-```http
-/api/assets/{assetCode}/enable
-```
-
----
-
-# OPC-UA Integration
-
-Supports direct communication with Kepware OPC-UA Server using Eclipse Milo.
-
-### Features
-
-- Connect to OPC-UA Server
-- Read Tag Values
-- Read Multiple Tags
-- Write Boolean Tags
-- Write Numeric Tags
-- Enable/Disable Assets Through OPC-UA
-- Asset Control Operations
-
-### Components
-
-```text
-OpcUaConfig
-OpcUaClientService
-AssetOpcUaService
-OpcUaController
-```
-
-### Example Endpoint
-
-```http
-/api/opcua
-```
-
----
-
-# MQTT Integration
-
-Integrates with Kepware IoT Gateway MQTT Agent.
-
-### Features
-
-#### MQTT Client Management
-
-- Create MQTT Client
-- Get MQTT Client
-- List MQTT Clients
-- Delete MQTT Client
-
-#### MQTT Telemetry Processing
-
-- Subscribe to MQTT Topics
-- Receive Telemetry Messages
-- Process Incoming Payloads
-- Route Signals To Assets
-- Persist Telemetry Data
-
-### Endpoint
-
-```http
-/api/iot-gateway/mqtt-clients
-```
-
----
-
-# MQTT Publish Modes
-
-Supported IoT Gateway publish modes:
-
-| Value | Mode |
-|---------|---------|
-| 0 | Cycle (Interval Based) |
-| 1 | On Data Change |
-
-Configured using:
-
-```json
-"iot_gateway.AGENTTYPES_PUBLISH_TYPE"
-```
-
----
-
-# REST Server Integration
-
-Manage REST Servers configured in Kepware IoT Gateway.
-
-### Features
-
-- Create REST Server
-- Get REST Servers
-- Delete REST Server
-- Configure HTTP Delivery Targets
-
-### Endpoint
-
-```http
-/api/iot-gateway/rest-servers
-```
-
----
-
-# Telemetry Processing
-
-Incoming MQTT telemetry is processed and converted into signal records.
-
-### Flow
-
-```text
-MQTT Message
-      │
-      ▼
-KepwareTelemetryService
-      │
-      ▼
-TelemetryPersistenceService
-      │
-      ▼
-PostgreSQL Database
-```
-
-### Services
-
-```text
-KepwareTelemetryService
-LatestSignalValueService
-TelemetryPersistenceService
-```
-
----
-
-# Signal Data Persistence
-
-Historical signal data is stored in PostgreSQL for analytics and reporting.
-
-### Entities
-
-```text
-SignalMasterEntity
-SignalReadingEntity
-```
-
-### Features
-
-- Persist Signal Values
-- Store Historical Data
-- Query Latest Values
-- Support Trend Analysis
-- Support CSV Export
-
----
-
-# Signal Export
-
-Export telemetry history into CSV files.
-
-### Features
-
-- Export Signal Reading Data
-- Time Range Filtering
-- Large Dataset Processing
-- Dynamic Signal Filtering
-
-### Endpoint
-
-```http
-/api/export/signals
-```
-
-### Sample Output
-
-```csv
-assetCode,signal,timestamp,value
-PLC1,TEMP,2026-12-01T10:00:00Z,35.2
-PLC1,PRESSURE,2026-12-01T10:01:00Z,8.4
-```
-
----
-
-# Dynamic Signal Filtering
-
-Uses MVEL expression engine to apply runtime filtering conditions.
-
-### Features
-
-- Runtime Expressions
-- Dynamic Business Rules
-- Signal-Based Filtering
-- Export Data Filtering
-
-### Example
-
-```java
-value > 50 && quality == "GOOD"
-```
-
-### Service
-
-```text
-MvelSignalFilterService
-```
-
----
-
-# Alert Management
-
-Rule-based alert engine for industrial monitoring.
-
-### Capabilities
-
-- Create Alert Rules
-- Update Alert Rules
-- Delete Alert Rules
-- Evaluate Signal Conditions
-- Store Alert History
-- Manage Alert Status
-
-### Supported Logic
-
-```text
-AND
-OR
-```
-
-### Supported Operators
-
-```text
-=
-!=
->
->=
-<
-<=
-```
-
-### Entities
-
-```text
-AlertRuleEntity
-AlertConditionEntity
-AlertEntity
-```
-
-### Enums
-
-```text
-AlertSeverity
-AlertStatus
-AlertConditionLogic
-AlertConditionOperator
-```
-
----
-
-# Local Caching
-
-Improve performance by caching frequently accessed metadata.
-
-### Cached Data
-
-- Channel Metadata
-- Device Metadata
-- Signal Metadata
-- Asset Metadata
-
-### Components
-
-```text
-CacheConfig
-CacheNames
-CacheKeys
-```
-
----
-
-# Retry Mechanism
-
-Provides resiliency when communicating with Kepware REST APIs.
-
-### Features
-
-- Automatic Retry
-- Configurable Retry Count
-- Exponential Backoff
-- Temporary Failure Recovery
-
-### Components
-
-```text
-KepwareHttpRetryStrategy
-KepwareRetryProperties
-```
-
----
-
-# Architecture
+## Architecture
 
 ```text
                      +-------------------------+
@@ -571,22 +254,19 @@ KepwareRetryProperties
              +--------------------+--------------------+
              |                    |                    |
              ▼                    ▼                    ▼
-
       +--------------+     +--------------+     +--------------+
-      | Kepware REST |     | OPC-UA Client|     | MQTT Client  |
+      | Kepware REST |     | OPC-UA Client|     | MQTT Inbound |
       | API          |     | Eclipse Milo |     | Subscriber   |
       +------+-------+     +------+-------+     +------+-------+
              |                    |                    |
              +--------------------+--------------------+
                                   |
                                   ▼
-
                      +-------------------------+
                      |     Kepware ServerEX    |
                      +-------------+-----------+
                                    |
                                    ▼
-
                       +-----------------------+
                       | PostgreSQL Database   |
                       +-----------------------+
@@ -594,73 +274,7 @@ KepwareRetryProperties
 
 ---
 
-# Configuration Layer
-
-## RestClientConfig
-
-Provides:
-
-- HTTP Client Configuration
-- SSL Trust-All Support
-- Basic Authentication
-- Default Request Headers
-
-## KepwareConfigClient
-
-Provides:
-
-- Kepware REST Communication
-- Resource Provisioning
-- Configuration Management
-
-## OpcUaConfig
-
-Provides:
-
-- OPC-UA Client Configuration
-- Connection Parameters
-
-## MQTT Configuration
-
-Components:
-
-```text
-MqttInboundConfig
-MqttMessageHandler
-MqttProperties
-```
-
-Responsible for:
-
-- MQTT Connections
-- Topic Subscription
-- Message Processing
-
----
-
-# Error Handling
-
-Global exception handling is implemented through:
-
-```text
-GlobalExceptionHandler
-HandleError
-KepwareApiException
-```
-
-### Responsibilities
-
-- Capture HTTP Errors
-- Handle Validation Failures
-- Translate Kepware API Errors
-- Standardize API Responses
-- Log Diagnostic Information
-
----
-
-# Application Startup
-
-Run application:
+## Application Startup
 
 ```bash
 mvn spring-boot:run
@@ -670,36 +284,25 @@ Or build and run:
 
 ```bash
 mvn clean package
-
-java -jar target/demoKepware.jar
+java -jar target/demo-kepware-0.0.1-SNAPSHOT.jar
 ```
 
-Default port:
-
-```text
-8080
-```
+Default port: `8080`.
 
 ---
 
-# Technology Stack
+## Technology Stack
 
 | Component | Technology |
-|------------|------------|
-| Language | Java 17+ |
-| Framework | Spring Boot |
-| Database | PostgreSQL |
-| Messaging | MQTT |
-| OPC-UA Client | Eclipse Milo |
-| Cache | Spring Cache |
-| Expression Engine | MVEL |
+|---|---|
+| Language | Java 21 |
+| Framework | Spring Boot 4.1.2 |
+| Database & Migrations | PostgreSQL, Spring Data JPA, Flyway (`V1`–`V5`) |
+| Messaging | Spring Integration MQTT, Eclipse Paho (`1.2.5`) |
+| OPC-UA Client | Eclipse Milo (`1.1.6`) |
+| Cache | Spring Cache + Caffeine |
+| Expression Engine | MVEL2 (`2.5.2.Final`) |
+| CSV Processing | Apache Commons CSV (`1.14.1`) |
+| HTTP Client | Apache HttpClient 5 + Spring `RestClient` |
 | Build Tool | Maven |
 | Industrial Gateway | Kepware ServerEX |
-
----
-
-# Summary
-
-This project provides a complete Industrial IoT middleware platform built on Spring Boot. It integrates Kepware Configuration APIs, OPC-UA communication, MQTT telemetry ingestion, PostgreSQL persistence, asset management, signal export, alert processing, dynamic MVEL-based filtering, caching, and automatic retry mechanisms.
-
-The platform allows organizations to automate provisioning, telemetry collection, remote asset control, industrial monitoring, and alert management without requiring manual configuration inside Kepware ServerEX, making it suitable for scalable Industry 4.0 and IIoT deployments.

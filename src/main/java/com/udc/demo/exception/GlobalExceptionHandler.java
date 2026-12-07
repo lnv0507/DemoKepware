@@ -62,7 +62,11 @@ public class GlobalExceptionHandler {
                         "kepware.response_body",
                         exception.getResponseBody())
                 .log(
-                        "Kepware request failed");
+                        "Kepware request failed: {} {} -> HTTP {} | body={}",
+                        exception.getMethod(),
+                        exception.getUri(),
+                        exception.getStatusCode().value(),
+                        exception.getResponseBody());
 
         ProblemDetail problem =
                 createProblem(

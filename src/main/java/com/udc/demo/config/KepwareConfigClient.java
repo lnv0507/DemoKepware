@@ -29,6 +29,15 @@ public class KepwareConfigClient {
                 .toBodilessEntity();
     }
 
+    public Object put(String path, String body) {
+        return restClient.put()
+                .uri(path)
+                .body(body)
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, handleError::handleError)
+                .body(Object.class);
+    }
+
     public Object post(String path, String body) {
         return restClient.post()
                 .uri(path)

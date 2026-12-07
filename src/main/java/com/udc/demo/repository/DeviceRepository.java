@@ -11,4 +11,8 @@ public interface DeviceRepository extends JpaRepository<DeviceEntity, UUID> {
     List<DeviceEntity> findByChannelNameOrderByNameAsc(String channelName);
     Optional<DeviceEntity> findByChannelNameAndName(String channelName, String name);
     boolean existsByChannelNameAndName(String channelName, String name);
+    boolean existsByChannelName(String channelName);
+    Optional<DeviceEntity> findBySeriesNumber(String seriesNumber);
+    boolean existsBySeriesNumber(String seriesNumber);
+    List<DeviceEntity> findAllByOrderByCreatedAtDesc();
 }

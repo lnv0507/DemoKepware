@@ -24,6 +24,9 @@ public class DeviceEntity {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Column(name = "series_number", unique = true, length = 255)
+    private String seriesNumber;
+
     @Column(name = "channel_name", nullable = false, length = 255)
     private String channelName;
 
